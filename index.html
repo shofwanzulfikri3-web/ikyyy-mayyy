@@ -2,19 +2,544 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Ikyyy ❤️ Mayyy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
-<!-- Supabase SDK -->
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+<style>
+/* ── RESET & BASE ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink:       #f472b6;
+  --pink-light: #fce7f3;
+  --pink-mid:   #f9a8d4;
+  --rose:       #fb7185;
+  --rose-deep:  #e11d48;
+  --bg:         #fff5f7;
+  --card-bg:    #ffffff;
+  --text:       #3b1a2a;
+  --text-muted: #9d6080;
+  --radius:     20px;
+  --sidebar-w:  240px;
+  --topbar-h:   56px;
+  --transition: 0.25s ease;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── FLOATING HEARTS BG ───────────────────────────────── */
+.bg-hearts {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.bg-hearts::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle, #fce7f3 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.4;
+}
+
+/* ── CENTER UTILITY ───────────────────────────────────── */
+.center {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 1rem; position: relative; z-index: 10;
+}
+
+/* ── LOGIN CARD ───────────────────────────────────────── */
+.login-card {
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 8px 40px rgba(244,114,182,0.18);
+  text-align: center;
+  position: relative; z-index: 1;
+}
+
+.logo-badge { display: inline-flex; align-items: center; justify-content: center; }
+.logo-badge--lg {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%);
+  border-radius: 50%; margin: 0 auto 1rem; font-size: 1.4rem;
+  font-family: 'Baloo 2', cursive; font-weight: 800; color: var(--rose-deep);
+}
+.logo-badge--md {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #fbcfe8, #f9a8d4);
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  color: var(--rose-deep); font-size: 1rem; flex-direction: column;
+}
+.logo-badge--sm {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #fbcfe8, #f9a8d4);
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  color: var(--rose-deep); font-size: 0.75rem;
+}
+.logo-amp { font-size: 0.75em; }
+.logo-heart { display: flex; align-items: center; gap: 1px; }
+.logo-ring {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--rose-deep); margin-top: 2px;
+}
+
+.login-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 800;
+  color: var(--rose-deep);
+  margin-bottom: 0.35rem;
+}
+.heart-emoji { display: inline-block; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+
+.login-sub {
+  font-size: 0.85rem; color: var(--text-muted);
+  margin-bottom: 1.5rem; line-height: 1.5;
+}
+
+.field { margin-bottom: 0.75rem; }
+.field input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #fce7f3;
+  border-radius: 14px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.95rem;
+  background: var(--pink-light);
+  color: var(--text);
+  outline: none;
+  transition: border var(--transition);
+}
+.field input:focus { border-color: var(--pink); }
+.field input::placeholder { color: var(--text-muted); }
+
+.btn {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.95rem; font-weight: 700;
+  padding: 0.7rem 1.4rem;
+  border: none; border-radius: 14px;
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--rose));
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(244,114,182,0.35);
+}
+.btn-primary:hover { box-shadow: 0 6px 20px rgba(244,114,182,0.45); }
+.btn-block { width: 100%; margin-top: 0.5rem; }
+
+.login-error { color: var(--rose-deep); font-size: 0.85rem; margin-top: 0.6rem; min-height: 1rem; }
+.login-hint {
+  margin-top: 1rem; font-size: 0.78rem; color: var(--text-muted);
+  background: var(--pink-light); border-radius: 10px; padding: 0.5rem 0.75rem;
+}
+
+/* ── APP LAYOUT ───────────────────────────────────────── */
+.app { display: flex; min-height: 100vh; position: relative; }
+
+/* TOP BAR (mobile) */
+.topbar {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--topbar-h);
+  background: #fff;
+  border-bottom: 1px solid #fce7f3;
+  z-index: 200;
+  align-items: center;
+  padding: 0 1rem;
+  gap: 0.75rem;
+  box-shadow: 0 2px 12px rgba(244,114,182,0.1);
+}
+.topbar-title {
+  flex: 1; font-family: 'Baloo 2', cursive;
+  font-weight: 800; font-size: 1rem; color: var(--rose-deep);
+}
+.hamburger {
+  width: 36px; height: 36px; background: none; border: none;
+  cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 22px; height: 2.5px;
+  background: var(--rose-deep); border-radius: 2px;
+  transition: var(--transition);
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--card-bg);
+  border-right: 1px solid #fce7f3;
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 150;
+  padding: 1.5rem 1rem;
+  transition: transform var(--transition);
+  box-shadow: 2px 0 20px rgba(244,114,182,0.06);
+}
+
+.sidebar-top { text-align: center; margin-bottom: 1.5rem; }
+.sidebar-names {
+  font-family: 'Baloo 2', cursive; font-weight: 700;
+  font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;
+}
+
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+.nav-link {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  text-decoration: none; font-weight: 600;
+  font-size: 0.9rem; color: var(--text-muted);
+  transition: background var(--transition), color var(--transition);
+}
+.nav-link:hover, .nav-link.active {
+  background: var(--pink-light); color: var(--rose-deep);
+}
+.nav-ico { font-size: 1.1rem; }
+
+.logout-btn {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.9rem; border-radius: 14px;
+  background: none; border: 1.5px solid #fce7f3;
+  font-family: 'Quicksand', sans-serif; font-size: 0.9rem;
+  font-weight: 600; color: var(--text-muted); cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.logout-btn:hover { background: #fff0f4; color: var(--rose-deep); }
+
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(59,26,42,0.35); z-index: 140;
+}
+
+/* MAIN CONTENT */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1; padding: 2rem;
+  min-height: 100vh;
+  position: relative; z-index: 1;
+}
+
+/* ── SECTIONS ─────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #fff5f7 0%, #fce7f3 100%);
+  border-radius: var(--radius); padding: 2.5rem 2rem;
+  margin-bottom: 1.5rem; text-align: center;
+  border: 1px solid #fce7f3;
+}
+.hero-sparkles { font-size: 1.2rem; color: var(--pink-mid); letter-spacing: 0.5em; margin-bottom: 0.75rem; }
+.hero h1 {
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  font-size: clamp(1.6rem, 5vw, 2.4rem); color: var(--rose-deep);
+  margin-bottom: 0.5rem;
+}
+.hero p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+.hero-stats { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.stat-pill {
+  background: #fff; border-radius: 30px; padding: 0.4rem 1rem;
+  font-size: 0.85rem; font-weight: 700; color: var(--rose-deep);
+  box-shadow: 0 2px 10px rgba(244,114,182,0.15);
+}
+.stat-pill span { font-size: 1rem; }
+
+.card-section {
+  background: var(--card-bg); border-radius: var(--radius);
+  padding: clamp(1.25rem, 4vw, 2rem); margin-bottom: 1.5rem;
+  border: 1px solid #fce7f3;
+  box-shadow: 0 2px 16px rgba(244,114,182,0.07);
+}
+.card-section h2 {
+  font-family: 'Baloo 2', cursive; font-weight: 700;
+  font-size: clamp(1.1rem, 4vw, 1.4rem); color: var(--rose-deep);
+  margin-bottom: 0.25rem;
+}
+.ico { margin-right: 0.2rem; }
+.section-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+/* UPLOAD DROP */
+.upload-drop {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 0.5rem;
+  border: 2px dashed var(--pink-mid); border-radius: 18px;
+  padding: 2rem 1rem; cursor: pointer;
+  background: var(--pink-light); margin-bottom: 1.5rem;
+  transition: background var(--transition);
+}
+.upload-drop:hover { background: #fad5e9; }
+.upload-icon { font-size: 2rem; }
+.upload-text { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+
+/* ── GALLERY — POLAROID PORTRAIT ─────────────────────── */
+.gallery {
+  display: flex; flex-wrap: wrap;
+  gap: 1.25rem; justify-content: flex-start;
+}
+
+.polaroid {
+  background: #fff;
+  /* portrait: narrower width, taller photo */
+  width: calc(50% - 0.75rem);
+  max-width: 200px;
+  padding: 0.65rem 0.65rem 0;
+  border-radius: 4px;
+  box-shadow:
+    0 4px 8px rgba(0,0,0,0.1),
+    0 1px 3px rgba(0,0,0,0.08),
+    2px 2px 0 rgba(0,0,0,0.04);
+  transform: rotate(var(--tilt, -1.5deg));
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: zoom-in;
+  position: relative;
+  display: flex; flex-direction: column;
+}
+.polaroid:nth-child(even) { --tilt: 1.5deg; }
+.polaroid:nth-child(3n)   { --tilt: -0.5deg; }
+.polaroid:nth-child(4n)   { --tilt: 2deg; }
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+  z-index: 10;
+}
+
+.polaroid-img {
+  width: 100%;
+  /* portrait ratio ~3:4 */
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+
+.polaroid-footer {
+  padding: 0.5rem 0.25rem 0.6rem;
+  text-align: center;
+  min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+}
+.polaroid-caption {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 0.8rem;
+  color: #555;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.polaroid-delete {
+  position: absolute; top: 6px; right: 6px;
+  background: rgba(255,255,255,0.85);
+  border: none; border-radius: 50%;
+  width: 24px; height: 24px; font-size: 0.7rem;
+  cursor: pointer; display: none;
+  align-items: center; justify-content: center;
+  color: var(--rose-deep); font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.polaroid:hover .polaroid-delete { display: flex; }
+
+/* Lightbox */
+.lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(30,10,18,0.88);
+  z-index: 999; align-items: center; justify-content: center;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 92vw; max-height: 88vh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  object-fit: contain;
+}
+.lightbox-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(255,255,255,0.15); border: none;
+  color: #fff; font-size: 1.5rem; width: 40px; height: 40px;
+  border-radius: 50%; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center; color: var(--text-muted);
+  font-size: 0.88rem; padding: 1.25rem 0;
+}
+
+/* LOVE COUNTER */
+.love-section { text-align: center; }
+.love-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0; }
+.love-heart {
+  font-size: clamp(3.5rem, 12vw, 5rem);
+  background: none; border: none; cursor: pointer;
+  transition: transform 0.1s;
+  filter: drop-shadow(0 4px 12px rgba(244,114,182,0.4));
+  line-height: 1;
+}
+.love-heart:active { transform: scale(0.85); }
+.love-count {
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  font-size: clamp(2.5rem, 10vw, 4rem); color: var(--rose-deep);
+  line-height: 1;
+}
+.love-caption { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+
+/* COMMENTS */
+.comment-input-row {
+  display: flex; gap: 0.5rem; margin-bottom: 1rem;
+}
+.comment-input-row input {
+  flex: 1; padding: 0.65rem 1rem;
+  border: 1.5px solid #fce7f3; border-radius: 14px;
+  font-family: 'Quicksand', sans-serif; font-size: 0.9rem;
+  background: var(--pink-light); color: var(--text); outline: none;
+}
+.comment-input-row input:focus { border-color: var(--pink); }
+.comments { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.comment-item {
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  padding: 0.65rem 0.9rem; background: var(--pink-light);
+  border-radius: 14px;
+}
+.comment-avatar {
+  width: 30px; height: 30px; min-width: 30px;
+  border-radius: 50%; background: var(--pink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: #fff;
+}
+.comment-body { flex: 1; }
+.comment-user { font-weight: 700; font-size: 0.82rem; color: var(--rose-deep); }
+.comment-text { font-size: 0.88rem; color: var(--text); word-break: break-word; }
+.comment-time { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; }
+.comment-delete {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 0.8rem; padding: 2px 4px;
+  border-radius: 6px;
+}
+.comment-delete:hover { color: var(--rose-deep); background: #ffe4ee; }
+
+/* DIARY */
+#diaryText {
+  width: 100%; min-height: 130px;
+  border: 1.5px solid #fce7f3; border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-family: 'Quicksand', sans-serif; font-size: 0.92rem;
+  background: var(--pink-light); color: var(--text);
+  resize: vertical; outline: none;
+  line-height: 1.6;
+}
+#diaryText:focus { border-color: var(--pink); }
+.diary-actions { display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem; }
+.diary-saved { font-size: 0.82rem; color: #22c55e; font-weight: 700; display: none; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(60px);
+  background: var(--rose-deep); color: #fff; padding: 0.65rem 1.5rem;
+  border-radius: 30px; font-size: 0.88rem; font-weight: 600;
+  z-index: 1000; opacity: 0; transition: opacity 0.3s, transform 0.3s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* LOADING */
+.loading-overlay {
+  position: fixed; inset: 0; background: rgba(255,240,245,0.95);
+  z-index: 2000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0.75rem;
+}
+.loading-overlay.hidden { display: none; }
+.loading-heart { font-size: 3rem; animation: pulse 1s infinite; }
+.loading-overlay p { font-weight: 600; color: var(--text-muted); }
+
+/* FOOTER */
+.footer {
+  text-align: center; color: var(--text-muted);
+  font-size: 0.82rem; padding: 2rem 0 1rem;
+}
+
+/* ── MOBILE RESPONSIVE ────────────────────────────────── */
+@media (max-width: 768px) {
+  .topbar { display: flex; }
+
+  .sidebar {
+    transform: translateX(-100%);
+    top: 0; left: 0; width: 80%; max-width: 280px;
+    padding-top: calc(var(--topbar-h) + 1rem);
+    box-shadow: 4px 0 30px rgba(244,114,182,0.2);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay { display: none; }
+  .sidebar-overlay.open { display: block; }
+
+  .main {
+    margin-left: 0;
+    padding: clamp(0.85rem, 4vw, 1.25rem);
+    padding-top: calc(var(--topbar-h) + 1rem);
+  }
+
+  .hero { padding: 1.75rem 1.25rem; }
+  .hero-stats { gap: 0.5rem; }
+  .stat-pill { font-size: 0.78rem; padding: 0.35rem 0.8rem; }
+
+  /* Polaroid: 2 columns on mobile */
+  .gallery { gap: 1rem; }
+  .polaroid {
+    width: calc(50% - 0.5rem);
+    max-width: 100%;
+  }
+
+  .comment-input-row { flex-direction: column; }
+  .comment-input-row .btn { width: 100%; }
+
+  /* Love counter bigger tap target */
+  .love-heart { font-size: 4.5rem; }
+}
+
+@media (max-width: 380px) {
+  /* Very small screens: 1 column polaroid */
+  .polaroid {
+    width: 100%;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  .gallery { justify-content: center; }
+}
+
+@media (min-width: 769px) {
+  /* Desktop: 3+ columns */
+  .polaroid {
+    width: calc(33.33% - 1rem);
+    max-width: 180px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .polaroid {
+    width: calc(25% - 1rem);
+    max-width: 160px;
+  }
+}
+</style>
 </head>
 <body>
 
-<!-- floating hearts background, lives behind everything -->
 <div id="bgHearts" class="bg-hearts" aria-hidden="true"></div>
 
 <!-- ====================== LOGIN PAGE ====================== -->
@@ -25,7 +550,6 @@
     </div>
     <h1 class="login-title">Ikyyy <span class="heart-emoji">❤️</span> Mayyy</h1>
     <p class="login-sub">tempat kecil buat nyimpen kenangan besar kita</p>
-
     <div class="field">
       <input id="username" placeholder="Username" autocomplete="off">
     </div>
@@ -34,7 +558,6 @@
     </div>
     <button class="btn btn-primary btn-block" onclick="login()">Masuk &nbsp;💗</button>
     <p id="loginError" class="login-error"></p>
-
     <p class="login-hint">Username: <b>ikyyy</b> &nbsp;·&nbsp; Password: <b>mayyy123</b></p>
   </div>
 </div>
@@ -42,7 +565,6 @@
 <!-- ====================== APP ====================== -->
 <div id="app" class="app" style="display:none">
 
-  <!-- mobile top bar -->
   <div class="topbar">
     <div class="logo-badge logo-badge--sm">
       <span class="logo-heart">I&amp;M</span>
@@ -53,7 +575,6 @@
     </button>
   </div>
 
-  <!-- LEFT SIDEBAR NAVBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
       <div class="logo-badge logo-badge--md">
@@ -62,34 +583,20 @@
       </div>
       <p class="sidebar-names">Ikyyy &amp; Mayyy</p>
     </div>
-
     <nav class="sidebar-nav">
-      <a href="#hero" class="nav-link active" data-target="hero">
-        <span class="nav-ico">🏠</span><span>Beranda</span>
-      </a>
-      <a href="#galeri" class="nav-link" data-target="galeri">
-        <span class="nav-ico">🖼️</span><span>Galeri</span>
-      </a>
-      <a href="#love" class="nav-link" data-target="love">
-        <span class="nav-ico">💗</span><span>Love Counter</span>
-      </a>
-      <a href="#komentar" class="nav-link" data-target="komentar">
-        <span class="nav-ico">💬</span><span>Komentar</span>
-      </a>
-      <a href="#diary" class="nav-link" data-target="diary">
-        <span class="nav-ico">📔</span><span>Diary</span>
-      </a>
+      <a href="#hero"     class="nav-link active" data-target="hero">    <span class="nav-ico">🏠</span><span>Beranda</span></a>
+      <a href="#galeri"   class="nav-link" data-target="galeri">         <span class="nav-ico">🖼️</span><span>Galeri</span></a>
+      <a href="#love"     class="nav-link" data-target="love">           <span class="nav-ico">💗</span><span>Love Counter</span></a>
+      <a href="#komentar" class="nav-link" data-target="komentar">       <span class="nav-ico">💬</span><span>Komentar</span></a>
+      <a href="#diary"    class="nav-link" data-target="diary">          <span class="nav-ico">📔</span><span>Diary</span></a>
     </nav>
-
     <button class="logout-btn" onclick="logout()">
       <span class="nav-ico">🚪</span><span>Logout</span>
     </button>
   </aside>
 
-  <!-- overlay for mobile menu -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-  <!-- MAIN CONTENT -->
   <main class="main">
 
     <section id="hero" class="hero">
@@ -106,13 +613,11 @@
     <section id="galeri" class="card-section">
       <h2><span class="ico">🖼️</span> Upload Foto</h2>
       <p class="section-sub">Simpan momen kalian di sini, biar gak hilang.</p>
-
       <label for="photoInput" class="upload-drop">
         <span class="upload-icon">📸</span>
         <span class="upload-text">Klik atau seret foto ke sini</span>
         <input type="file" id="photoInput" accept="image/*" multiple hidden>
       </label>
-
       <div id="gallery" class="gallery"></div>
       <p id="galleryEmpty" class="empty-state">Belum ada foto. Yuk upload momen pertama kalian! ✨</p>
     </section>
@@ -120,7 +625,6 @@
     <section id="love" class="card-section love-section">
       <h2><span class="ico">💗</span> Love Counter</h2>
       <p class="section-sub">Sentuh hatinya, biar makin sayang.</p>
-
       <div class="love-wrap">
         <button id="loveHeart" class="love-heart" onclick="addLove()" aria-label="Tambah love">❤️</button>
         <p id="loveCount" class="love-count">0</p>
@@ -131,7 +635,6 @@
     <section id="komentar" class="card-section">
       <h2><span class="ico">💬</span> Komentar</h2>
       <p class="section-sub">Tulis apa aja yang lagi kerasa.</p>
-
       <div class="comment-input-row">
         <input id="commentInput" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter')addComment()">
         <button class="btn btn-primary" onclick="addComment()">Kirim</button>
@@ -143,7 +646,6 @@
     <section id="diary" class="card-section">
       <h2><span class="ico">📔</span> Diary</h2>
       <p class="section-sub">Cerita hari ini, buat dibaca lagi nanti.</p>
-
       <textarea id="diaryText" placeholder="Hari ini terjadi sesuatu yang manis..."></textarea>
       <div class="diary-actions">
         <button class="btn btn-primary" onclick="saveDiary()">Simpan Diary 💾</button>
@@ -155,6 +657,12 @@
   </main>
 </div>
 
+<!-- LIGHTBOX -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('open')">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
 <div id="toast" class="toast"></div>
 <div id="loadingOverlay" class="loading-overlay">
   <div class="loading-heart">💗</div>
@@ -163,5 +671,58 @@
 
 <script src="supabase-config.js"></script>
 <script src="script.js"></script>
+
+<script>
+/* ── MOBILE SIDEBAR TOGGLE ────────────────────────────── */
+const hamburgerBtn   = document.getElementById('hamburgerBtn');
+const sidebar        = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+function openSidebar()  { sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); }
+function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); }
+
+hamburgerBtn.addEventListener('click', () => {
+  sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+});
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+/* Close sidebar when nav link is tapped on mobile */
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+/* ── POLAROID RENDER HELPER ───────────────────────────── */
+/* Call this from script.js when rendering gallery items  */
+/* Usage: renderPolaroid(src, caption, id)                 */
+function renderPolaroid(src, caption, id) {
+  const wrap = document.createElement('div');
+  wrap.className = 'polaroid';
+  wrap.innerHTML = `
+    <img class="polaroid-img" src="${src}" alt="${caption || 'foto kenangan'}" onclick="openLightbox('${src}')">
+    <div class="polaroid-footer">
+      <span class="polaroid-caption">${caption || '💗'}</span>
+    </div>
+    <button class="polaroid-delete" onclick="deletePhoto('${id}')" title="Hapus">✕</button>
+  `;
+  return wrap;
+}
+
+/* ── LIGHTBOX ─────────────────────────────────────────── */
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(e) {
+  if (e.target === document.getElementById('lightbox')) {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+}
+
+/* Expose globally for script.js usage */
+window.renderPolaroid = renderPolaroid;
+window.openLightbox   = openLightbox;
+</script>
 </body>
 </html>
