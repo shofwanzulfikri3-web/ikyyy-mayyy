@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ikyyy ❤️ Mayyy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<!-- Supabase SDK -->
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- floating hearts background, lives behind everything -->
+<div id="bgHearts" class="bg-hearts" aria-hidden="true"></div>
+
+<!-- ====================== LOGIN PAGE ====================== -->
+<div id="loginPage" class="center">
+  <div class="login-card">
+    <div class="logo-badge logo-badge--lg">
+      <span class="logo-heart">I<span class="logo-amp">&amp;</span>M</span>
+    </div>
+    <h1 class="login-title">Ikyyy <span class="heart-emoji">❤️</span> Mayyy</h1>
+    <p class="login-sub">tempat kecil buat nyimpen kenangan besar kita</p>
+
+    <div class="field">
+      <input id="username" placeholder="Username" autocomplete="off">
+    </div>
+    <div class="field">
+      <input id="password" type="password" placeholder="Password" autocomplete="off">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="login()">Masuk &nbsp;💗</button>
+    <p id="loginError" class="login-error"></p>
+
+    <p class="login-hint">Username: <b>ikyyy</b> &nbsp;·&nbsp; Password: <b>mayyy123</b></p>
+  </div>
+</div>
+
+<!-- ====================== APP ====================== -->
+<div id="app" class="app" style="display:none">
+
+  <!-- mobile top bar -->
+  <div class="topbar">
+    <div class="logo-badge logo-badge--sm">
+      <span class="logo-heart">I&amp;M</span>
+    </div>
+    <span class="topbar-title">Ikyyy &amp; Mayyy</span>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- LEFT SIDEBAR NAVBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-badge logo-badge--md">
+        <span class="logo-heart">I<span class="logo-amp">&amp;</span>M</span>
+        <span class="logo-ring"></span>
+      </div>
+      <p class="sidebar-names">Ikyyy &amp; Mayyy</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#hero" class="nav-link active" data-target="hero">
+        <span class="nav-ico">🏠</span><span>Beranda</span>
+      </a>
+      <a href="#galeri" class="nav-link" data-target="galeri">
+        <span class="nav-ico">🖼️</span><span>Galeri</span>
+      </a>
+      <a href="#love" class="nav-link" data-target="love">
+        <span class="nav-ico">💗</span><span>Love Counter</span>
+      </a>
+      <a href="#komentar" class="nav-link" data-target="komentar">
+        <span class="nav-ico">💬</span><span>Komentar</span>
+      </a>
+      <a href="#diary" class="nav-link" data-target="diary">
+        <span class="nav-ico">📔</span><span>Diary</span>
+      </a>
+    </nav>
+
+    <button class="logout-btn" onclick="logout()">
+      <span class="nav-ico">🚪</span><span>Logout</span>
+    </button>
+  </aside>
+
+  <!-- overlay for mobile menu -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <section id="hero" class="hero">
+      <div class="hero-sparkles" aria-hidden="true">✦ ✧ ✦ ✧ ✦</div>
+      <h1>Website Kenangan Kita</h1>
+      <p>Tempat menyimpan momen terbaik, satu klik satu cerita.</p>
+      <div class="hero-stats">
+        <div class="stat-pill"><span id="statPhotos">0</span> Foto</div>
+        <div class="stat-pill"><span id="statLove">0</span> Love</div>
+        <div class="stat-pill"><span id="statComments">0</span> Komentar</div>
+      </div>
+    </section>
+
+    <section id="galeri" class="card-section">
+      <h2><span class="ico">🖼️</span> Upload Foto</h2>
+      <p class="section-sub">Simpan momen kalian di sini, biar gak hilang.</p>
+
+      <label for="photoInput" class="upload-drop">
+        <span class="upload-icon">📸</span>
+        <span class="upload-text">Klik atau seret foto ke sini</span>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      </label>
+
+      <div id="gallery" class="gallery"></div>
+      <p id="galleryEmpty" class="empty-state">Belum ada foto. Yuk upload momen pertama kalian! ✨</p>
+    </section>
+
+    <section id="love" class="card-section love-section">
+      <h2><span class="ico">💗</span> Love Counter</h2>
+      <p class="section-sub">Sentuh hatinya, biar makin sayang.</p>
+
+      <div class="love-wrap">
+        <button id="loveHeart" class="love-heart" onclick="addLove()" aria-label="Tambah love">❤️</button>
+        <p id="loveCount" class="love-count">0</p>
+        <p class="love-caption">kali disayang</p>
+      </div>
+    </section>
+
+    <section id="komentar" class="card-section">
+      <h2><span class="ico">💬</span> Komentar</h2>
+      <p class="section-sub">Tulis apa aja yang lagi kerasa.</p>
+
+      <div class="comment-input-row">
+        <input id="commentInput" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter')addComment()">
+        <button class="btn btn-primary" onclick="addComment()">Kirim</button>
+      </div>
+      <ul id="comments" class="comments"></ul>
+      <p id="commentsEmpty" class="empty-state">Belum ada komentar. Jadi yang pertama, yuk! 💌</p>
+    </section>
+
+    <section id="diary" class="card-section">
+      <h2><span class="ico">📔</span> Diary</h2>
+      <p class="section-sub">Cerita hari ini, buat dibaca lagi nanti.</p>
+
+      <textarea id="diaryText" placeholder="Hari ini terjadi sesuatu yang manis..."></textarea>
+      <div class="diary-actions">
+        <button class="btn btn-primary" onclick="saveDiary()">Simpan Diary 💾</button>
+        <span id="diarySaved" class="diary-saved">Tersimpan ✓</span>
+      </div>
+    </section>
+
+    <footer class="footer">made with 💗 by Ikyyy &amp; Mayyy</footer>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-heart">💗</div>
+  <p>Menghubungkan ke server...</p>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
